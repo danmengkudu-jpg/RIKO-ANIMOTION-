@@ -3,96 +3,13 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>RIKO MOTION — Studio Animasi</title>
-<style>
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body {
-    margin: 0; background: #07070c; color: #f3f4f6;
-    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-    display: flex; flex-direction: column; min-height: 100dvh;
-  }
-  header {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 10px 12px; background: #111119; border-bottom: 1px solid #222233;
-    gap: 8px; flex-shrink: 0; position: sticky; top: 0; z-index: 10;
-  }
-  .brand { font-weight: 800; font-size: 15px; letter-spacing: .5px; display:flex; align-items:center; gap:6px; }
-  .brand span { color: #a855f7; }
-  .top-actions { display: flex; gap: 6px; align-items: center; }
-  button, select {
-    background: #1c1c2a; color: #fff; border: 1px solid #2e2e44;
-    border-radius: 8px; padding: 7px 10px; font-size: 12px; font-weight: 600;
-    cursor: pointer;
-  }
-  button.primary { background: #7c3aed; border-color: #7c3aed; }
-  button.danger { background: #991b1b; border-color: #991b1b; }
-  button:active { transform: scale(.97); }
-
-  main {
-    flex: 1; padding: 12px; display: flex; flex-direction: column; gap: 12px;
-    max-width: 720px; width: 100%; margin: 0 auto;
-  }
-  .stage-wrap {
-    display: flex; justify-content: center; align-items: center;
-    background: #0e0e16; border: 1px solid #1e1e2e; border-radius: 14px;
-    padding: 10px; min-height: 200px;
-  }
-  canvas#preview {
-    width: auto; max-width: 100%; max-height: 45vh; border-radius: 8px;
-    box-shadow: 0 8px 30px rgba(0,0,0,.6); background: #000;
-  }
-  .panel {
-    background: #111119; border: 1px solid #1e1e2e; border-radius: 12px; padding: 10px;
-    display: flex; flex-direction: column; gap: 8px;
-  }
-  .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .row.between { justify-content: space-between; }
-  .label { font-size: 11px; color: #9ca3af; font-weight: 600; text-transform: uppercase; letter-spacing: .4px; display:block; margin-bottom:3px; }
-  input[type="text"], input[type="number"], textarea {
-    background: #0b0b12; color: #fff; border: 1px solid #2a2a3e;
-    border-radius: 8px; padding: 7px 9px; font-size: 13px; width: 100%;
-  }
-  input[type="color"] {
-    width: 34px; height: 34px; padding: 0; border: 1px solid #2a2a3e;
-    border-radius: 8px; background: none; cursor: pointer;
-  }
-  input[type="range"] { flex: 1; accent-color: #7c3aed; width: 100%; }
-  .scene-pill {
-    padding: 6px 10px; border-radius: 8px; background: #181824;
-    border: 1px solid #2a2a3e; font-size: 12px; white-space: nowrap; cursor: pointer;
-  }
-  .scene-pill.active { border-color: #a855f7; background: rgba(168,85,247,.15); color: #fff; }
-  .el-item {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 8px 10px; border-radius: 8px; background: #161622;
-    border: 1px solid #252538; font-size: 12px; cursor: pointer;
-  }
-  .el-item.active { border-color: #a855f7; background: rgba(124,58,237,.18); }
-  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .modal {
-    position: fixed; inset: 0; background: rgba(0,0,0,.8); z-index: 99;
-    display: none; align-items: center; justify-content: center; padding: 16px;
-  }
-  .modal.open { display: flex; }
-  .modal-card {
-    background: #12121c; border: 1px solid #2c2c44; border-radius: 14px;
-    padding: 16px; width: 100%; max-width: 360px; text-align: center;
-  }
-  .bar {
-    height: 6px; background: #1f1f30; border-radius: 99px; overflow: hidden; margin-top: 8px;
-  }
-  .bar-fill { height: 100%; background: #7c3aed; width: 0%; transition: width .15s; }
-  #errBox {
-    display: none; background: #450a0a; border: 1px solid #ef4444;
-    color: #fecaca; padding: 8px 10px; border-radius: 8px; font-size: 12px;
-    margin: 8px 12px 0; word-break: break-word;
-  }
-</style>
+<title>RIKO AI STUDIO — Film Animasi 2D</title>
+<link rel="stylesheet" href="./style.css" />
 </head>
 <body>
 
 <header>
-  <div class="brand">RIKO <span>MOTION</span></div>
+  <div class="brand">RIKO <span>AI STUDIO</span></div>
   <div class="top-actions">
     <select id="aspectSel" title="Format">
       <option value="9:16">9:16</option>
@@ -106,142 +23,423 @@
 
 <div id="errBox"></div>
 
+<div class="tabs">
+  <div class="tab active" data-tab="scene">Scene</div>
+  <div class="tab" data-tab="character">Karakter</div>
+  <div class="tab" data-tab="camera">Kamera</div>
+  <div class="tab" data-tab="timeline">Timeline</div>
+  <div class="tab" data-tab="ai">AI & Proyek</div>
+</div>
+
 <main>
   <div class="stage-wrap">
     <canvas id="preview"></canvas>
   </div>
 
-  <div class="panel">
-    <div class="row between">
-      <span class="label" style="margin:0;">Scene</span>
-      <div class="row">
-        <button id="btnAddScene">+ Scene</button>
-        <button id="btnDelScene" class="danger">Hapus</button>
+  <div class="playhead">
+    <span id="playheadTime">0.0s / 3.0s</span>
+    <input type="range" id="playheadSlider" min="0" max="3" step="0.05" value="0" />
+    <button id="btnSpeakNow" class="small">🔊 Bicara</button>
+  </div>
+
+  <!-- ===== TAB: SCENE ===== -->
+  <div class="view" id="view-scene">
+    <div class="panel">
+      <div class="row between">
+        <span class="label" style="margin:0;">Daftar Scene</span>
+        <div class="row">
+          <button id="btnAddScene">+ Scene</button>
+          <button id="btnDelScene" class="danger">Hapus</button>
+        </div>
       </div>
+      <div class="pill-row" id="sceneTabs"></div>
     </div>
-    <div class="row" id="sceneTabs" style="overflow-x:auto;"></div>
-    <div class="grid2">
-      <div>
-        <span class="label">Durasi Scene (detik)</span>
-        <input type="number" id="sceneDur" min="1" max="30" step="0.5" value="3" />
+
+    <div class="panel">
+      <span class="label">Pengaturan Adegan</span>
+      <div class="grid2">
+        <div>
+          <span class="label">Judul Scene</span>
+          <input type="text" id="scTitle" />
+        </div>
+        <div>
+          <span class="label">Durasi (detik)</span>
+          <input type="number" id="scDuration" min="1" max="30" step="0.5" value="3" />
+        </div>
       </div>
+
+      <div class="grid3">
+        <div>
+          <span class="label">Lokasi / Dunia</span>
+          <select id="scLocation" class="field">
+            <option value="kota">Kota</option>
+            <option value="desa">Desa</option>
+            <option value="taman">Taman</option>
+            <option value="hutan">Hutan</option>
+            <option value="pantai">Pantai</option>
+            <option value="gunung">Gunung</option>
+            <option value="ruang_tamu">Ruang Tamu</option>
+            <option value="kamar">Kamar</option>
+            <option value="dapur">Dapur</option>
+            <option value="sekolah">Sekolah</option>
+            <option value="studio">Studio</option>
+            <option value="luar_angkasa">Luar Angkasa</option>
+          </select>
+        </div>
+        <div>
+          <span class="label">Waktu</span>
+          <select id="scTime" class="field">
+            <option value="dawn">Fajar</option>
+            <option value="morning">Pagi</option>
+            <option value="noon">Siang</option>
+            <option value="afternoon">Sore</option>
+            <option value="sunset">Senja</option>
+            <option value="night">Malam</option>
+            <option value="midnight">Tengah Malam</option>
+          </select>
+        </div>
+        <div>
+          <span class="label">Cuaca</span>
+          <select id="scWeather" class="field">
+            <option value="sunny">Cerah</option>
+            <option value="cloudy">Berawan</option>
+            <option value="rain">Hujan</option>
+            <option value="storm">Badai</option>
+            <option value="fog">Kabut</option>
+            <option value="snow">Salju</option>
+            <option value="windy">Berangin</option>
+          </select>
+        </div>
+      </div>
+
       <div>
-        <span class="label">Background</span>
-        <select id="bgPreset" style="width:100%;">
-          <option value="linear-gradient(135deg,#0f172a,#1e1b4b)">Midnight</option>
-          <option value="linear-gradient(135deg,#667eea,#764ba2)">Violet Dream</option>
-          <option value="linear-gradient(135deg,#ff6b6b,#feca57)">Sunset</option>
-          <option value="linear-gradient(135deg,#11998e,#38ef7d)">Emerald</option>
-          <option value="#0a0a0f">Solid Dark</option>
-          <option value="#ffffff">Solid White</option>
+        <span class="label">Transisi ke Scene Berikutnya</span>
+        <select id="scTransition" class="field">
+          <option value="cut">Cut (Langsung)</option>
+          <option value="fade">Fade (Crossfade)</option>
+          <option value="slide">Slide (Geser)</option>
         </select>
       </div>
     </div>
+
+    <div class="panel">
+      <span class="label">Dialog Karakter di Scene Ini</span>
+      <div>
+        <span class="label">Pembicara</span>
+        <select id="scDialogueSpeaker" class="field"></select>
+      </div>
+      <div>
+        <span class="label">Teks Dialog</span>
+        <textarea id="scDialogueText" rows="2" placeholder="Tulis dialog karakter..."></textarea>
+      </div>
+      <div class="grid2">
+        <div>
+          <span class="label">Mulai Bicara (detik)</span>
+          <input type="number" id="scDialogueStart" min="0" max="30" step="0.2" value="0.5" />
+        </div>
+        <div>
+          <span class="label">Selesai Bicara (detik)</span>
+          <input type="number" id="scDialogueEnd" min="0" max="30" step="0.2" value="2" />
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <span class="label">Narasi / Subtitle Bawah</span>
+      <textarea id="scNarrationText" rows="2" placeholder="Narasi film..."></textarea>
+      <div class="grid2">
+        <div>
+          <span class="label">Mulai (detik)</span>
+          <input type="number" id="scNarrationStart" min="0" max="30" step="0.2" value="0" />
+        </div>
+        <div>
+          <span class="label">Selesai (detik)</span>
+          <input type="number" id="scNarrationEnd" min="0" max="30" step="0.2" value="2" />
+        </div>
+      </div>
+    </div>
   </div>
 
-  <div class="panel">
-    <div class="row between">
-      <span class="label" style="margin:0;">Elemen di Scene Ini</span>
-      <div class="row">
-        <button id="btnAddText">+ Teks</button>
-        <button id="btnAddShape">+ Bentuk</button>
-        <button id="btnAddImg">+ Gambar</button>
-        <input type="file" id="imgFile" accept="image/*" style="display:none" />
+  <!-- ===== TAB: KARAKTER ===== -->
+  <div class="view hidden" id="view-character">
+    <div class="panel">
+      <div class="row between">
+        <span class="label" style="margin:0;">Library Karakter (Semua Scene)</span>
+        <div class="row">
+          <button id="btnAddLibChar">+ Karakter</button>
+          <button id="btnDelLibChar" class="danger">Hapus</button>
+        </div>
+      </div>
+      <div id="charLibrary" style="display:flex;flex-direction:column;gap:5px;"></div>
+    </div>
+
+    <div class="panel">
+      <span class="label">Tampilan Karakter Terpilih</span>
+      <div class="grid2">
+        <div>
+          <span class="label">Nama</span>
+          <input type="text" id="charName" />
+        </div>
+        <div>
+          <span class="label">Warna Kulit</span>
+          <input type="color" id="charSkin" value="#fbbf24" />
+        </div>
+      </div>
+      <div class="grid3">
+        <div>
+          <span class="label">Rambut</span>
+          <input type="color" id="charHair" value="#111827" />
+        </div>
+        <div>
+          <span class="label">Baju</span>
+          <input type="color" id="charClothes" value="#3b82f6" />
+        </div>
+        <div>
+          <span class="label">Celana</span>
+          <input type="color" id="charPants" value="#1e40af" />
+        </div>
       </div>
     </div>
-    <div id="elList" style="display:flex; flex-direction:column; gap:6px;"></div>
+
+    <div class="panel">
+      <div class="row between">
+        <span class="label" style="margin:0;">Karakter di Scene Ini</span>
+        <div class="row">
+          <button id="btnAddInst">+ Masukkan</button>
+          <button id="btnDelInst" class="danger">Keluarkan</button>
+        </div>
+      </div>
+      <div id="sceneCharList" style="display:flex;flex-direction:column;gap:5px;"></div>
+    </div>
+
+    <div class="panel">
+      <span class="label">Pose & Posisi Karakter Terpilih</span>
+      <div class="grid3">
+        <div>
+          <span class="label">Posisi X (%)</span>
+          <input type="number" id="instX" min="0" max="100" step="1" value="50" />
+        </div>
+        <div>
+          <span class="label">Posisi Y (%)</span>
+          <input type="number" id="instY" min="20" max="100" step="1" value="86" />
+        </div>
+        <div>
+          <span class="label">Ukuran (%)</span>
+          <input type="number" id="instSize" min="20" max="100" step="1" value="62" />
+        </div>
+      </div>
+
+      <div class="grid3">
+        <div>
+          <span class="label">Arah</span>
+          <select id="instFacing" class="field">
+            <option value="right">Kanan</option>
+            <option value="left">Kiri</option>
+          </select>
+        </div>
+        <div>
+          <span class="label">Pose</span>
+          <select id="instPose" class="field">
+            <option value="idle">Diam</option>
+            <option value="walk">Jalan</option>
+            <option value="run">Lari</option>
+            <option value="jump">Lompat</option>
+            <option value="sit">Duduk</option>
+            <option value="wave">Lambaian</option>
+            <option value="talk">Bicara</option>
+            <option value="point">Menunjuk</option>
+            <option value="cheer">Sorak</option>
+            <option value="scared">Takut</option>
+          </select>
+        </div>
+        <div>
+          <span class="label">Ekspresi</span>
+          <select id="instExpr" class="field">
+            <option value="neutral">Netral</option>
+            <option value="happy">Senang</option>
+            <option value="sad">Sedih</option>
+            <option value="angry">Marah</option>
+            <option value="surprised">Kaget</option>
+            <option value="scared">Takut</option>
+          </select>
+        </div>
+      </div>
+      <p class="hint">Pose akan beranimasi otomatis (jalan/lari/bicara) saat Play. Untuk menggerakkan dari titik A ke B, gunakan tab Timeline.</p>
+    </div>
   </div>
 
-  <div class="panel" id="inspector" style="display:none;">
-    <div class="row between">
-      <span class="label" style="margin:0;">Pengaturan Elemen</span>
-      <button id="btnDelEl" class="danger">Hapus Elemen</button>
-    </div>
-
-    <div id="textGroup" style="display:none;">
-      <span class="label">Teks</span>
-      <textarea id="elText" rows="2" placeholder="Tulis teks..."></textarea>
-    </div>
-
-    <div id="shapeGroup" style="display:none;">
-      <span class="label">Bentuk</span>
-      <select id="elShape" style="width:100%;">
-        <option value="rect">Kotak</option>
-        <option value="circle">Lingkaran</option>
-      </select>
-    </div>
-
-    <div class="grid2">
-      <div>
-        <span class="label">Warna Utama</span>
-        <input type="color" id="elColor" value="#ffffff" />
+  <!-- ===== TAB: KAMERA ===== -->
+  <div class="view hidden" id="view-camera">
+    <div class="panel">
+      <span class="label">Pengaturan Kamera Sinematik</span>
+      <div class="grid2">
+        <div>
+          <span class="label">Jenis Shot</span>
+          <select id="camShot" class="field">
+            <option value="extreme_wide">Extreme Wide</option>
+            <option value="wide">Wide Shot</option>
+            <option value="full">Full Shot</option>
+            <option value="medium">Medium Shot</option>
+            <option value="close_up">Close-Up</option>
+            <option value="extreme_close_up">Extreme Close-Up</option>
+          </select>
+        </div>
+        <div>
+          <span class="label">Sudut Kamera</span>
+          <select id="camAngle" class="field">
+            <option value="eye_level">Sejajar Mata</option>
+            <option value="low_angle">Dari Bawah (Low)</option>
+            <option value="high_angle">Dari Atas (High)</option>
+            <option value="dutch">Miring (Dutch)</option>
+          </select>
+        </div>
       </div>
-      <div>
-        <span class="label">Posisi X (<span id="xVal">50</span>%)</span>
-        <input type="range" id="elX" min="0" max="100" value="50" />
-      </div>
-    </div>
 
-    <div class="grid2">
       <div>
-        <span class="label">Posisi Y (<span id="yVal">50</span>%)</span>
-        <input type="range" id="elY" min="0" max="100" value="50" />
-      </div>
-      <div>
-        <span class="label">Ukuran (<span id="sVal">70</span>%)</span>
-        <input type="range" id="elSize" min="10" max="100" value="70" />
-      </div>
-    </div>
-
-    <div class="grid2">
-      <div>
-        <span class="label">Animasi</span>
-        <select id="elAnim" style="width:100%;">
-          <option value="none">Tanpa Animasi</option>
-          <option value="fade_in">Fade In</option>
-          <option value="fade_out">Fade Out</option>
-          <option value="slide_left">Slide dari Kiri</option>
-          <option value="slide_right">Slide dari Kanan</option>
-          <option value="slide_bottom">Slide dari Bawah</option>
-          <option value="pop">Scale Pop</option>
-          <option value="rotate">Putar 360°</option>
-          <option value="pulse">Pulse</option>
-          <option value="bounce">Bounce</option>
-          <option value="typewriter">Mesin Ketik (Teks)</option>
+        <span class="label">Gerakan Kamera</span>
+        <select id="camMove" class="field">
+          <option value="static">Diam</option>
+          <option value="zoom_in">Zoom In</option>
+          <option value="zoom_out">Zoom Out</option>
+          <option value="pan_left">Pan Kiri</option>
+          <option value="pan_right">Pan Kanan</option>
+          <option value="dolly_in">Dolly In</option>
+          <option value="dolly_out">Dolly Out</option>
+          <option value="crane_up">Crane Up</option>
+          <option value="shake">Shake</option>
+          <option value="track_char">Ikuti Karakter</option>
         </select>
       </div>
-      <div>
-        <span class="label">Mulai (detik)</span>
-        <input type="number" id="elDelay" min="0" max="30" step="0.2" value="0" />
-      </div>
-    </div>
 
-    <div class="row">
-      <input type="checkbox" id="watermarkChk" checked />
-      <span style="font-size:12px; color:#9ca3af;">Tampilkan watermark "RIKO MOTION"</span>
+      <div class="grid2">
+        <div>
+          <span class="label">Intensitas Gerakan</span>
+          <input type="range" id="camIntensity" min="0" max="1" step="0.1" value="0.5" />
+        </div>
+        <div>
+          <span class="label">Indeks Karakter Target</span>
+          <input type="number" id="camTargetIndex" min="0" max="5" step="1" value="0" />
+        </div>
+      </div>
     </div>
   </div>
 
-  <div class="panel">
-    <div class="row between">
-      <span class="label" style="margin:0;">Project</span>
+  <!-- ===== TAB: TIMELINE ===== -->
+  <div class="view hidden" id="view-timeline">
+    <div class="panel">
+      <div class="row between">
+        <span class="label" style="margin:0;">Keyframe Pergerakan Karakter</span>
+        <div class="row">
+          <button id="btnAddKf">+ Keyframe di Detik Ini</button>
+          <button id="btnDelKf" class="danger">Hapus KF</button>
+        </div>
+      </div>
+      <p class="hint">Cara pakai: pilih karakter di tab Karakter, geser waktu di playhead ke detik yang diinginkan, atur posisi/pose di tab Karakter, lalu tap "+ Keyframe di Detik Ini". Ulangi di detik berikutnya untuk membuat gerakan (misal jalan dari kiri ke kanan).</p>
+      <div class="kf-list" id="kfList"></div>
+    </div>
+  </div>
+
+  <!-- ===== TAB: AI & PROYEK ===== -->
+  <div class="view hidden" id="view-ai">
+    <div class="panel">
+      <span class="label">AI Sutradara & Penulis Naskah Film</span>
+      <textarea id="aiBrief" rows="2" placeholder="Ide film, misal: Anak berpetualang ke gunung saat hujan"></textarea>
+      <div class="grid3">
+        <div>
+          <span class="label">Gaya Visual</span>
+          <select id="aiStyle" class="field">
+            <option value="2D Cartoon">2D Cartoon</option>
+            <option value="Anime">Anime</option>
+            <option value="Storybook">Storybook</option>
+            <option value="Educational">Edukasi</option>
+          </select>
+        </div>
+        <div>
+          <span class="label">Durasi Target (s)</span>
+          <input type="number" id="aiDuration" min="6" max="60" value="12" />
+        </div>
+        <div>
+          <span class="label">Mode Cepat</span>
+          <button id="btnAiOffline" style="width:100%;">Buat Contoh Film</button>
+        </div>
+      </div>
+
+      <div class="row">
+        <button id="btnAiPrompt">1. Salin Prompt untuk AI</button>
+        <button id="btnAiApplyJson" class="primary">2. Terapkan JSON Naskah</button>
+      </div>
+      <div>
+        <span class="label">Tempel JSON Naskah AI di Sini</span>
+        <textarea id="aiJsonInput" rows="4" placeholder='{"title":"...","characters":[...],"scenes":[...]}'></textarea>
+      </div>
+
+      <div class="panel" style="margin-top:6px;">
+        <span class="label">Panggil AI Langsung (Opsional, butuh API Key)</span>
+        <div class="grid3">
+          <div>
+            <span class="label">Provider</span>
+            <select id="aiProvider" class="field">
+              <option value="deepseek">DeepSeek</option>
+              <option value="openai">OpenAI</option>
+              <option value="gemini">Gemini</option>
+            </select>
+          </div>
+          <div>
+            <span class="label">Model (opsional)</span>
+            <input type="text" id="aiModel" placeholder="deepseek-chat" />
+          </div>
+          <div>
+            <span class="label">API Key</span>
+            <input type="text" id="aiApiKey" placeholder="sk-..." />
+          </div>
+        </div>
+        <button id="btnAiCallDirect" style="margin-top:6px;">Panggil AI & Buat Film</button>
+        <p class="hint" id="aiStatus">Kunci AI disimpan di browser HP kamu sendiri.</p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <span class="label">Proyek Film</span>
+      <div>
+        <span class="label">Judul Proyek</span>
+        <input type="text" id="projTitle" />
+      </div>
+      <div class="row">
+        <input type="checkbox" id="watermarkChk" checked />
+        <span style="font-size:12px;color:#9ca3af;">Tampilkan watermark RIKO AI STUDIO</span>
+      </div>
       <div class="row">
         <button id="btnSave">💾 Simpan</button>
         <button id="btnLoad">📂 Muat</button>
-        <button id="btnJson">📄 Export JSON</button>
+        <button id="btnJsonExport">📄 Export JSON</button>
       </div>
+      <div>
+        <span class="label">Import JSON Proyek</span>
+        <textarea id="jsonImportArea" rows="2" placeholder="Tempel JSON proyek di sini..."></textarea>
+        <button id="btnJsonImport" style="margin-top:4px;">Import</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <span class="label">Musik Latar (Opsional untuk Export)</span>
+      <input type="file" id="audioFileInput" accept="audio/*" />
+      <p class="hint" id="audioStatus">Belum ada musik latar.</p>
     </div>
   </div>
 </main>
 
 <div class="modal" id="exportModal">
   <div class="modal-card">
-    <h3 style="margin:0 0 8px;">Merender Video...</h3>
-    <p id="exportStatus" style="font-size:12px; color:#9ca3af; margin:0;">Menyiapkan frame...</p>
+    <h3 style="margin:0 0 8px;">Merender Film...</h3>
+    <p id="exportStatus" style="font-size:12px;color:#9ca3af;margin:0;">Menyiapkan frame...</p>
     <div class="bar"><div class="bar-fill" id="exportBar"></div></div>
   </div>
 </div>
 
+<script src="./character.js"></script>
+<script src="./world.js"></script>
+<script src="./engine.js"></script>
 <script src="./app.js"></script>
+<script src="./voice.js"></script>
 </body>
-</html>
+ </html>
