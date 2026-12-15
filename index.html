@@ -9,16 +9,16 @@
   body {
     margin: 0; background: #07070c; color: #f3f4f6;
     font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-    display: flex; flex-direction: column; height: 100dvh; overflow: hidden;
+    display: flex; flex-direction: column; min-height: 100dvh;
   }
   header {
     display: flex; align-items: center; justify-content: space-between;
     padding: 10px 12px; background: #111119; border-bottom: 1px solid #222233;
-    gap: 8px; flex-shrink: 0;
+    gap: 8px; flex-shrink: 0; position: sticky; top: 0; z-index: 10;
   }
   .brand { font-weight: 800; font-size: 15px; letter-spacing: .5px; display:flex; align-items:center; gap:6px; }
   .brand span { color: #a855f7; }
-  .top-actions { display: flex; gap: 6px; }
+  .top-actions { display: flex; gap: 6px; align-items: center; }
   button, select {
     background: #1c1c2a; color: #fff; border: 1px solid #2e2e44;
     border-radius: 8px; padding: 7px 10px; font-size: 12px; font-weight: 600;
@@ -29,15 +29,16 @@
   button:active { transform: scale(.97); }
 
   main {
-    flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 12px;
+    flex: 1; padding: 12px; display: flex; flex-direction: column; gap: 12px;
+    max-width: 720px; width: 100%; margin: 0 auto;
   }
   .stage-wrap {
     display: flex; justify-content: center; align-items: center;
     background: #0e0e16; border: 1px solid #1e1e2e; border-radius: 14px;
-    padding: 10px; min-height: 220px;
+    padding: 10px; min-height: 200px;
   }
   canvas#preview {
-    max-width: 100%; max-height: 42vh; border-radius: 8px;
+    width: auto; max-width: 100%; max-height: 45vh; border-radius: 8px;
     box-shadow: 0 8px 30px rgba(0,0,0,.6); background: #000;
   }
   .panel {
@@ -46,7 +47,7 @@
   }
   .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .row.between { justify-content: space-between; }
-  .label { font-size: 11px; color: #9ca3af; font-weight: 600; text-transform: uppercase; letter-spacing: .4px; }
+  .label { font-size: 11px; color: #9ca3af; font-weight: 600; text-transform: uppercase; letter-spacing: .4px; display:block; margin-bottom:3px; }
   input[type="text"], input[type="number"], textarea {
     background: #0b0b12; color: #fff; border: 1px solid #2a2a3e;
     border-radius: 8px; padding: 7px 9px; font-size: 13px; width: 100%;
@@ -55,7 +56,7 @@
     width: 34px; height: 34px; padding: 0; border: 1px solid #2a2a3e;
     border-radius: 8px; background: none; cursor: pointer;
   }
-  input[type="range"] { flex: 1; accent-color: #7c3aed; }
+  input[type="range"] { flex: 1; accent-color: #7c3aed; width: 100%; }
   .scene-pill {
     padding: 6px 10px; border-radius: 8px; background: #181824;
     border: 1px solid #2a2a3e; font-size: 12px; white-space: nowrap; cursor: pointer;
@@ -81,6 +82,11 @@
     height: 6px; background: #1f1f30; border-radius: 99px; overflow: hidden; margin-top: 8px;
   }
   .bar-fill { height: 100%; background: #7c3aed; width: 0%; transition: width .15s; }
+  #errBox {
+    display: none; background: #450a0a; border: 1px solid #ef4444;
+    color: #fecaca; padding: 8px 10px; border-radius: 8px; font-size: 12px;
+    margin: 8px 12px 0; word-break: break-word;
+  }
 </style>
 </head>
 <body>
@@ -94,9 +100,11 @@
       <option value="1:1">1:1</option>
     </select>
     <button id="btnPlay">▶ Play</button>
-    <button id="btnExport" class="primary">⬇ Export Video</button>
+    <button id="btnExport" class="primary">⬇ Export</button>
   </div>
 </header>
+
+<div id="errBox"></div>
 
 <main>
   <div class="stage-wrap">
@@ -105,7 +113,7 @@
 
   <div class="panel">
     <div class="row between">
-      <span class="label">Scene</span>
+      <span class="label" style="margin:0;">Scene</span>
       <div class="row">
         <button id="btnAddScene">+ Scene</button>
         <button id="btnDelScene" class="danger">Hapus</button>
@@ -119,7 +127,7 @@
       </div>
       <div>
         <span class="label">Background</span>
-        <select id="bgPreset" style="width:100%; margin-top:4px;">
+        <select id="bgPreset" style="width:100%;">
           <option value="linear-gradient(135deg,#0f172a,#1e1b4b)">Midnight</option>
           <option value="linear-gradient(135deg,#667eea,#764ba2)">Violet Dream</option>
           <option value="linear-gradient(135deg,#ff6b6b,#feca57)">Sunset</option>
@@ -133,7 +141,7 @@
 
   <div class="panel">
     <div class="row between">
-      <span class="label">Elemen di Scene Ini</span>
+      <span class="label" style="margin:0;">Elemen di Scene Ini</span>
       <div class="row">
         <button id="btnAddText">+ Teks</button>
         <button id="btnAddShape">+ Bentuk</button>
@@ -146,7 +154,7 @@
 
   <div class="panel" id="inspector" style="display:none;">
     <div class="row between">
-      <span class="label">Pengaturan Elemen</span>
+      <span class="label" style="margin:0;">Pengaturan Elemen</span>
       <button id="btnDelEl" class="danger">Hapus Elemen</button>
     </div>
 
@@ -216,7 +224,7 @@
 
   <div class="panel">
     <div class="row between">
-      <span class="label">Project</span>
+      <span class="label" style="margin:0;">Project</span>
       <div class="row">
         <button id="btnSave">💾 Simpan</button>
         <button id="btnLoad">📂 Muat</button>
@@ -234,318 +242,6 @@
   </div>
 </div>
 
-<script>
-const state = {
-  aspect: '9:16',
-  watermark: true,
-  scenes: [
-    {
-      id: 'sc1',
-      duration: 3,
-      bg: 'linear-gradient(135deg,#667eea,#764ba2)',
-      elements: [
-        {
-          id: 'el1', type: 'text', text: 'Halo RIKO MOTION',
-          x: 50, y: 45, size: 70, color: '#ffffff',
-          anim: 'pop', delay: 0.2, imageSrc: null, shape: 'rect'
-        }
-      ]
-    }
-  ],
-  sceneIdx: 0,
-  selectedElId: 'el1',
-  playing: false,
-  playTime: 0,
-  lastTs: 0
-};
-
-const DIMS = {
-  '9:16': [720, 1280],
-  '16:9': [1280, 720],
-  '1:1':  [720, 720]
-};
-
-const canvas = document.getElementById('preview');
-const ctx = canvas.getContext('2d');
-const loadedImages = new Map();
-
-function currentScene() { return state.scenes[state.sceneIdx]; }
-function currentEl() {
-  return currentScene()?.elements.find(e => e.id === state.selectedElId) || null;
-}
-
-function resizeCanvas() {
-  const [w, h] = DIMS[state.aspect];
-  canvas.width = w;
-  canvas.height = h;
-  canvas.style.aspectRatio = `${w} / ${h}`;
-  drawFrame(ctx, currentScene(), state.playTime, w, h);
-}
-
-function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
-function easeInOut(t) { return t < .5 ? 2*t*t : 1 - Math.pow(-2*t+2,2)/2; }
-
-function drawBackground(ctx, bg, W, H) {
-  if (bg.startsWith('linear-gradient')) {
-    const m = bg.match(/linear-gradient\(([\d.]+)deg,\s*([^,]+),\s*([^)]+)\)/);
-    if (m) {
-      const angle = (parseFloat(m[1]) * Math.PI) / 180;
-      const x1 = W/2 - Math.cos(angle)*W/2;
-      const y1 = H/2 - Math.sin(angle)*H/2;
-      const x2 = W/2 + Math.cos(angle)*W/2;
-      const y2 = H/2 + Math.sin(angle)*H/2;
-      const g = ctx.createLinearGradient(x1, y1, x2, y2);
-      g.addColorStop(0, m[2].trim());
-      g.addColorStop(1, m[3].trim());
-      ctx.fillStyle = g;
-    } else { ctx.fillStyle = '#0a0a0f'; }
-  } else {
-    ctx.fillStyle = bg;
-  }
-  ctx.fillRect(0, 0, W, H);
-}
-
-function drawFrame(ctx, scene, tSec, W, H, watermarkOverride) {
-  drawBackground(ctx, scene.bg, W, H);
-  for (const el of scene.elements) {
-    const localT = tSec - (el.delay || 0);
-    const dur = Math.max(0.2, scene.duration - (el.delay || 0));
-    let alpha = 1, tx = 0, ty = 0, scale = 1, rot = 0;
-    let visible = localT >= 0;
-
-    const p = Math.max(0, Math.min(1, localT / dur));
-    if (el.anim === 'fade_in') alpha = easeOutCubic(Math.min(1, localT / 0.7));
-    else if (el.anim === 'fade_out') alpha = localT > dur - 0.7 ? 1 - easeInOut((localT - (dur - 0.7)) / 0.7) : 1;
-    else if (el.anim === 'slide_left') tx = (1 - easeOutCubic(Math.min(1, localT / 0.7))) * -W;
-    else if (el.anim === 'slide_right') tx = (1 - easeOutCubic(Math.min(1, localT / 0.7))) * W;
-    else if (el.anim === 'slide_bottom') ty = (1 - easeOutCubic(Math.min(1, localT / 0.7))) * H;
-    else if (el.anim === 'pop') {
-      const k = Math.min(1, localT / 0.6);
-      scale = k < 0.8 ? easeOutCubic(k / 0.8) * 1.08 : 1.08 - easeInOut((k - 0.8) / 0.2) * 0.08;
-      alpha = Math.min(1, localT / 0.25);
-    } else if (el.anim === 'rotate') rot = p * Math.PI * 2;
-    else if (el.anim === 'pulse') scale = 1 + Math.sin(localT * 6) * 0.08;
-    else if (el.anim === 'bounce') ty = -Math.abs(Math.sin(localT * 5)) * H * 0.06;
-
-    if (!visible) continue;
-    ctx.save();
-    ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
-    ctx.translate((el.x / 100) * W + tx, (el.y / 100) * H + ty);
-    ctx.rotate(rot);
-    ctx.scale(scale, scale);
-
-    const maxW = (el.size / 100) * W;
-
-    if (el.type === 'text') {
-      let txt = el.text || '';
-      if (el.anim === 'typewriter') {
-        const chars = Math.floor(Math.max(0, localT) / 0.045);
-        txt = txt.slice(0, chars);
-      }
-      const fontSize = Math.max(22, Math.round(W * 0.075 * (el.size / 70)));
-      ctx.font = `800 ${fontSize}px Inter, system-ui, sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillStyle = el.color || '#fff';
-      const words = txt.split(' ');
-      const lines = [];
-      let line = '';
-      for (const w of words) {
-        const test = line ? line + ' ' + w : w;
-        if (ctx.measureText(test).width > maxW && line) {
-          lines.push(line); line = w;
-        } else line = test;
-      }
-      if (line) lines.push(line);
-      const lh = fontSize * 1.15;
-      const startY = -((lines.length - 1) * lh) / 2;
-      lines.forEach((l, i) => ctx.fillText(l, 0, startY + i * lh));
-    } else if (el.type === 'shape') {
-      const s = maxW * 0.65;
-      ctx.fillStyle = el.color || '#6366f1';
-      if (el.shape === 'circle') {
-        ctx.beginPath(); ctx.arc(0, 0, s/2, 0, Math.PI*2); ctx.fill();
-      } else {
-        ctx.fillRect(-s/2, -s/2, s, s * 0.7);
-      }
-    } else if (el.type === 'image' && el.imageSrc) {
-      let img = loadedImages.get(el.imageSrc);
-      if (!img) {
-        img = new Image();
-        img.src = el.imageSrc;
-        loadedImages.set(el.imageSrc, img);
-      }
-      if (img.complete && img.naturalWidth > 0) {
-        const ratio = img.naturalHeight / img.naturalWidth;
-        const iw = maxW;
-        const ih = iw * ratio;
-        ctx.drawImage(img, -iw/2, -ih/2, iw, ih);
-      }
-    }
-    ctx.restore();
-  }
-
-  const showWm = watermarkOverride !== undefined ? watermarkOverride : state.watermark;
-  if (showWm) {
-    ctx.save();
-    ctx.globalAlpha = 0.55;
-    ctx.font = `700 ${Math.round(W * 0.028)}px Inter, system-ui, sans-serif`;
-    ctx.fillStyle = '#ffffff';
-    ctx.textAlign = 'right';
-    ctx.textBaseline = 'bottom';
-    ctx.fillText('RIKO MOTION', W - 18, H - 16);
-    ctx.restore();
-  }
-}
-
-function renderSceneTabs() {
-  const box = document.getElementById('sceneTabs');
-  box.innerHTML = '';
-  state.scenes.forEach((s, i) => {
-    const b = document.createElement('div');
-    b.className = 'scene-pill' + (i === state.sceneIdx ? ' active' : '');
-    b.textContent = `Scene ${i + 1}`;
-    b.onclick = () => {
-      state.sceneIdx = i;
-      state.playTime = 0;
-      state.selectedElId = s.elements[0]?.id || null;
-      renderAll();
-    };
-    box.appendChild(b);
-  });
-  const sc = currentScene();
-  document.getElementById('sceneDur').value = sc.duration;
-  const bgSel = document.getElementById('bgPreset');
-  if ([...bgSel.options].some(o => o.value === sc.bg)) bgSel.value = sc.bg;
-}
-
-function renderElementList() {
-  const sc = currentScene();
-  const box = document.getElementById('elList');
-  box.innerHTML = '';
-  if (sc.elements.length === 0) {
-    box.innerHTML = '<div style="font-size:12px;color:#6b7280;">Belum ada elemen.</div>';
-  }
-  sc.elements.forEach(el => {
-    const d = document.createElement('div');
-    d.className = 'el-item' + (el.id === state.selectedElId ? ' active' : '');
-    const label = el.type === 'text' ? `Teks: ${(el.text||'').slice(0,18)}` :
-                  el.type === 'shape' ? `Bentuk (${el.shape})` : 'Gambar';
-    d.textContent = label;
-    d.onclick = () => { state.selectedElId = el.id; renderAll(); };
-    box.appendChild(d);
-  });
-}
-
-function renderInspector() {
-  const el = currentEl();
-  const insp = document.getElementById('inspector');
-  if (!el) { insp.style.display = 'none'; return; }
-  insp.style.display = 'flex';
-  document.getElementById('textGroup').style.display = el.type === 'text' ? 'block' : 'none';
-  document.getElementById('shapeGroup').style.display = el.type === 'shape' ? 'block' : 'none';
-
-  if (el.type === 'text') document.getElementById('elText').value = el.text || '';
-  if (el.type === 'shape') document.getElementById('elShape').value = el.shape || 'rect';
-  document.getElementById('elColor').value = el.color || '#ffffff';
-  document.getElementById('elX').value = el.x;
-  document.getElementById('elY').value = el.y;
-  document.getElementById('elSize').value = el.size;
-  document.getElementById('xVal').textContent = el.x;
-  document.getElementById('yVal').textContent = el.y;
-  document.getElementById('sVal').textContent = el.size;
-  document.getElementById('elAnim').value = el.anim || 'none';
-  document.getElementById('elDelay').value = el.delay || 0;
-  document.getElementById('watermarkChk').checked = state.watermark;
-}
-
-function renderAll() {
-  renderSceneTabs();
-  renderElementList();
-  renderInspector();
-  resizeCanvas();
-}
-
-document.getElementById('aspectSel').onchange = (e) => { state.aspect = e.target.value; resizeCanvas(); };
-
-document.getElementById('btnAddScene').onclick = () => {
-  state.scenes.push({
-    id: 'sc' + Date.now(), duration: 3,
-    bg: 'linear-gradient(135deg,#11998e,#38ef7d)', elements: []
-  });
-  state.sceneIdx = state.scenes.length - 1;
-  state.selectedElId = null;
-  state.playTime = 0;
-  renderAll();
-};
-
-document.getElementById('btnDelScene').onclick = () => {
-  if (state.scenes.length <= 1) return alert('Minimal 1 scene.');
-  state.scenes.splice(state.sceneIdx, 1);
-  state.sceneIdx = Math.max(0, state.sceneIdx - 1);
-  state.selectedElId = null;
-  renderAll();
-};
-
-document.getElementById('sceneDur').oninput = (e) => {
-  currentScene().duration = Math.max(1, parseFloat(e.target.value) || 3);
-  resizeCanvas();
-};
-
-document.getElementById('bgPreset').onchange = (e) => {
-  currentScene().bg = e.target.value;
-  resizeCanvas();
-};
-
-document.getElementById('btnAddText').onclick = () => {
-  const el = {
-    id: 'el' + Date.now(), type: 'text', text: 'Teks Baru',
-    x: 50, y: 50, size: 70, color: '#ffffff',
-    anim: 'fade_in', delay: 0
-  };
-  currentScene().elements.push(el);
-  state.selectedElId = el.id;
-  renderAll();
-};
-
-document.getElementById('btnAddShape').onclick = () => {
-  const el = {
-    id: 'el' + Date.now(), type: 'shape', shape: 'rect',
-    x: 50, y: 50, size: 50, color: '#ec4899',
-    anim: 'pop', delay: 0
-  };
-  currentScene().elements.push(el);
-  state.selectedElId = el.id;
-  renderAll();
-};
-
-document.getElementById('btnAddImg').onclick = () => document.getElementById('imgFile').click();
-document.getElementById('imgFile').onchange = (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
-  const r = new FileReader();
-  r.onload = () => {
-    const el = {
-      id: 'el' + Date.now(), type: 'image', imageSrc: r.result,
-      x: 50, y: 50, size: 70, color: '#fff',
-      anim: 'fade_in', delay: 0
-    };
-    currentScene().elements.push(el);
-    state.selectedElId = el.id;
-    renderAll();
-  };
-  r.readAsDataURL(file);
-  e.target.value = '';
-};
-
-document.getElementById('btnDelEl').onclick = () => {
-  const sc = currentScene();
-  sc.elements = sc.elements.filter(e => e.id !== state.selectedElId);
-  state.selectedElId = sc.elements[0]?.id || null;
-  renderAll();
-};
-
-document.getElementById('elText').oninput = (e) => { const el = currentEl(); if (el) { el.text = e.target.value; renderElementList(); resizeCanvas(); } };
-document.getElementById('elShape').onchange = (e) => { const el = currentEl(); if (el) { el.shape = e.target.value; resizeCanvas(); } };
-document.getElementById('elColor').oninput = (e) => { const el = currentEl(); if (el) { el.color = e.target.value; resizeCanvas(); } };
-document.getElementById('elX').oninput = (e) => { const el = currentEl(); if (el) { el.x = +e.target.value; document.getElementById('xVal').textConte
+<script src="./app.js"></script>
+</body>
+</html>
