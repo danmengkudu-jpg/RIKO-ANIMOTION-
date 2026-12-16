@@ -546,4 +546,4 @@ function callAIProvider(provider, apiKey, model, prompt) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey },
       body: JSON.stringify({ model: m, messages: [{ role: 'user', content: prompt }], temperature: 0.7 })
-    }).then(function (r) { return r.json(); }).
+    }).then(function (r) { return r.json(); }). 
